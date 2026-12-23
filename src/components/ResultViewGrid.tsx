@@ -47,7 +47,7 @@ const ResultViewGrid = ({
     // so the address bar is shareable. pushState fires neither hashchange nor
     // popstate, so SharedMentorModal stays inert and no extra fetch happens.
     const url = new URL(window.location.href);
-    url.hash = `mentor=${id}`;
+    url.hash = `mentor=${encodeURIComponent(id)}`;
     window.history.pushState(
       { [MENTOR_MODAL_HISTORY_KEY]: true },
       "",
@@ -64,12 +64,11 @@ const ResultViewGrid = ({
   };
 
   useEffect(() => {
-    if (isModalOpen) {
-      window.onpopstate = () => {
-        setIsModalOpen(false);
-      };
-    }
-  });
+    if (!isModalOpen) return;
+    const handlePopState = () => setIsModalOpen(false);
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, [isModalOpen]);
 
   return (
     <>

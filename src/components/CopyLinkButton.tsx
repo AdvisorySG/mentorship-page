@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import CheckIcon from "@mui/icons-material/Check";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
@@ -9,14 +9,22 @@ import { IconButton, Tooltip } from "@mui/material";
 // so it does not depend on the current URL already containing the hash.
 const CopyLinkButton = ({ mentorId }: { mentorId: string }) => {
   const [copied, setCopied] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
 
   const handleCopy = () => {
-    const url = `${window.location.origin}${window.location.pathname}#mentor=${mentorId}`;
+    const url = `${window.location.origin}${window.location.pathname}#mentor=${encodeURIComponent(mentorId)}`;
     navigator.clipboard
       .writeText(url)
       .then(() => {
         setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
+        if (timerRef.current) clearTimeout(timerRef.current);
+        timerRef.current = setTimeout(() => setCopied(false), 2000);
       })
       .catch((err) => {
         console.error("Could not copy link: ", err);
